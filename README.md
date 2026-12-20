@@ -14,7 +14,7 @@ website/
   bolt/                 Constrained Reinforcement Learning for Unstable Point-Feet Bipedal Locomotion Applied to the Bolt Robot
     index.html          merged from Gepetto/BoltLocomotion, in the format of ddr/ (same stylesheet, blue accent)
     static/
-  certified-sysid/      Certified Exciting Trajectories for Sim-to-Real Identification of a Full-Size Humanoid
+  certified-sysid/      Certified Exciting Trajectories to Identify the Limbs of a Full-Size Humanoid for Sim-to-Real Imitation
     index.html          format of ddr/ (same stylesheet and scripts)
     static/
     make_media.py
