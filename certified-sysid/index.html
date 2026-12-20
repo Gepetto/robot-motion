@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certified Exciting Trajectories to Identify the Limbs of a Full-Size Humanoid for Sim-to-Real Imitation</title>
+  <meta name="description" content="Exciting trajectories certified for the accuracy and the decoupling of every parameter before they are played, made as short as possible by column generation, an identified model of the Unitree H1-2 and imitation policies trained with it.">
+  <meta name="keywords" content="humanoid, dynamic identification, exciting trajectories, optimal experiment design, sim-to-real, imitation learning, Unitree H1-2">
+  <!-- Remove the next line when the page is made public -->
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Certified Exciting Trajectories to Identify the Limbs of a Full-Size Humanoid for Sim-to-Real Imitation">
+  <meta property="og:image" content="static/images/f_method.png">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="static/images/laasicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Google+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/links.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <a href="../index.html" class="back" title="All projects">&larr; Projects</a>
+  <a href="#top" class="brand">Certified SysId</a>
+  <div class="topnav-links">
+    <a href="#video">Video</a>
+    <a href="#abstract">Abstract</a>
+    <a href="#idea">Method</a>
+    <a href="#durations">Durations</a>
+    <a href="#robot">Robot</a>
+    <a href="#model">Model</a>
+    <a href="#policies">Policies</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ============================ HERO ============================ -->
+<header class="hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">Certified Exciting Trajectories to Identify the Limbs of a Full-Size Humanoid for Sim-to-Real Imitation</h1>
+
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><a href="https://constantroux.github.io/">Constant Roux</a><sup>1</sup>,</span>
+        <span class="author-block"><a href="https://www.linkedin.com/in/mathias-gatineau/">Mathias Gatineau</a><sup>1</sup>,</span>
+        <span class="author-block">Vincent Bonnet<sup>1,2</sup>,</span>
+        <span class="author-block">Thomas Flayols<sup>1</sup>,</span>
+        <span class="author-block"><a href="https://homepages.laas.fr/ostasse/hugo/">Olivier Stasse</a><sup>1,3</sup>,</span>
+        <span class="author-block">Philippe Souères<sup>1</sup></span>
+      </div>
+      <div class="is-size-6 publication-affiliations">
+        <span><sup>1</sup> LAAS-CNRS, Université de Toulouse, CNRS, France</span>
+        <span><sup>2</sup> IPAL, Singapore</span>
+        <span><sup>3</sup> Artificial and Natural Intelligence Toulouse Institute (ANITI), France</span>
+      </div>
+
+      <!-- The links are set in static/js/links.js: a button without link stays greyed out -->
+      <div class="publication-links">
+        <a class="button is-rounded is-dark" data-link="paper"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span></a>
+        <a class="button is-rounded is-dark" data-link="arxiv"><span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span></a>
+        <a class="button is-rounded is-dark" data-link="video"><span class="icon"><i class="fas fa-play"></i></span><span>Video</span></a>
+        <a class="button is-rounded is-dark" data-link="code"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
+        <a class="button is-rounded is-dark" data-link="model"><span class="icon"><i class="fas fa-robot"></i></span><span>H1-2 model</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ VIDEO ============================ -->
+<section class="section teaser" id="video">
+  <div class="container is-max-desktop">
+    <div class="video-frame">
+      <video id="overview" controls playsinline preload="metadata" poster="static/videos/overview.jpg">
+        <source src="static/videos/overview.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="subtitle is-6 has-text-centered mt-4">
+      We set the accuracy and the decoupling that every parameter must reach, and compute a motion as short as possible that certifies them before it is played.
+      The identified model of the Unitree H1-2 then gives a simulator closer to the robot, and imitation policies that use less effort.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ ABSTRACT ============================ -->
+<section class="section pt-0" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Humanoid policies are often trained with the manufacturer's (CAD) model, which differs from the robot.
+            Classical exciting trajectories fix the duration and optimize a global criterion.
+            We instead bound the accuracy and the coupling of each parameter, and the duration becomes the result.
+            We minimize it by column generation over brief collision-free minimum-time motions.
+            The certificate is checked before the experiment, for a rigid model and a reference noise.
+          </p>
+          <p>
+            On a simulated Unitree H1-2, certified trajectories last 74&nbsp;s for an arm and 24&nbsp;s for the legs, at most half as long as literature designs, even with the same prior on the products of inertia of the legs.
+            On the robot, a leg design that misses the coupling bound gives a model about 20&nbsp;% worse, while one that meets the certificate predicts as well as ours from a longer motion.
+          </p>
+          <p>
+            The identified model, with flexible joints and load-dependent friction, divides the torque error of the CAD model by four on the arm and two on the legs on exciting motions.
+            Over 60 robot runs, imitation policies trained with it rather than the CAD model drift less, track the base velocity better and use less mechanical work. Their joint angle errors grow by at most 0.2°.
+            Under the same generic randomization, the effort and base velocity gains remain. The identified simulator is closer to the robot in most runs on all 14 measures.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METHOD ============================ -->
+<section class="section band" id="idea">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Method</h2>
+      <p class="subtitle is-5">Set the accuracy, the duration follows</p>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-half">
+        <div class="columns is-mobile is-variable is-1">
+          <div class="column is-three-fifths">
+            <figure class="figure-card"><img src="static/images/f_setup_a.jpg" alt="The H1-2 anchored by its torso" loading="lazy">
+              <figcaption>Anchored by the torso: arms and legs.</figcaption></figure>
+          </div>
+          <div class="column">
+            <figure class="figure-card"><img src="static/images/f_setup_b.jpg" alt="The H1-2 standing on a force plate" loading="lazy">
+              <figcaption>On a force plate: the torso.</figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="column">
+        <div class="factor">
+          <span class="factor-tag">1</span>
+          <div>
+            <h3 class="title is-6">Certificate</h3>
+            <p>A parameter is known when its standard deviation is small against its physical scale <em>and</em> it is not coupled with the others (variance inflation factor below a bound). Both are computed from the planned motion alone, before the robot moves.</p>
+          </div>
+        </div>
+        <div class="factor">
+          <span class="factor-tag">2</span>
+          <div>
+            <h3 class="title is-6">Short certified motion</h3>
+            <p>Column generation assembles short minimum-time joint motions, each free of collision and within the limits of the anchored robot, and repeats them until the certificate holds.</p>
+          </div>
+        </div>
+        <div class="factor">
+          <span class="factor-tag">3</span>
+          <div>
+            <h3 class="title is-6">Identification and simulation</h3>
+            <p>A Bayesian estimate keeps every body physical and adds flexible joints, load-dependent friction and the dynamics of the torque measurement. The model goes into the simulator used to train imitation policies.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="figure-card mt-5">
+      <h4 class="slide-title">A certified trajectory of the left arm</h4>
+      <img src="static/images/f_method.png" alt="Atom and certified trajectory of the arm" loading="lazy">
+      <figcaption>(a) One atom: the shoulder yaw accelerates at its limit, cruises at its velocity cap and stops, while the shoulder roll makes short moves at its acceleration limit. (b) The 76&nbsp;s trajectory: seven atoms, repeated and joined by transfers between their center postures.</figcaption>
+    </figure>
+
+    <figure class="figure-card mt-5">
+      <h4 class="slide-title">Collision-free by construction</h4>
+      <img src="static/images/f_scene.png" alt="Collision sets of the arm and of the legs" loading="lazy">
+      <figcaption>The moving limb avoids the support, the limbs at rest and itself. Lines: paths of the wrist and of the ankles over the whole trajectory.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ DURATIONS ============================ -->
+<section class="section" id="durations">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Certified durations</h2>
+      <p class="subtitle is-5">Simulation of the Unitree H1-2, same certificate for every design</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num">74&nbsp;s</div><div class="stat-lab">to certify an arm (4 joints), every seed</div></div>
+      <div class="stat"><div class="stat-num">24&nbsp;s</div><div class="stat-lab">to certify the legs (9 joints), every seed, with a weak prior on the products of inertia</div></div>
+      <div class="stat"><div class="stat-num">2.3&times;</div><div class="stat-lab">longer for the best design of the literature on the arm</div></div>
+      <div class="stat"><div class="stat-num">0</div><div class="stat-lab">seed of the legs certified by the classical log det design</div></div>
+    </div>
+
+    <figure class="figure-card">
+      <img src="static/images/f_certzone.png" alt="Worst standard deviation against largest VIF for every design" loading="lazy">
+      <figcaption>Every design repeated to the same duration, one marker per seed. The log-det design collects much information but leaves parameters coupled; the condition number decouples them but excites them too weakly. Ours falls inside the certified square because both conditions are in its criterion.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ ROBOT ============================ -->
+<section class="section band" id="robot">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">On the robot</h2>
+      <p class="subtitle is-5">The certified trajectories, played on the anchored H1-2, and the model tested on data it never saw</p>
+    </div>
+
+    <div class="carousel" data-carousel aria-label="Robot experiments">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Ours, log det and IDTD trajectories played on the anchored robot</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/trajectories.jpg"><source src="static/videos/trajectories.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Torque predicted on a trajectory never fitted</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/prediction.jpg"><source src="static/videos/prediction.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">External references: payload, static postures, force plate</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/references.jpg"><source src="static/videos/references.mp4" type="video/mp4"></video>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+
+    <div class="stats mt-5">
+      <div class="stat"><div class="stat-num">2.5 → 0.6&nbsp;Nm</div><div class="stat-lab">torque error of the arm on a trajectory never fitted, CAD → identified</div></div>
+      <div class="stat"><div class="stat-num">2.6 → 1.3&nbsp;Nm</div><div class="stat-lab">torque error of the legs on a trajectory never fitted, CAD → identified</div></div>
+      <div class="stat"><div class="stat-num">7.6 → 1.8&nbsp;mm</div><div class="stat-lab">error on the static center of pressure, measured by a force plate</div></div>
+      <div class="stat"><div class="stat-num">−20&nbsp;%</div><div class="stat-lab">torque error of the legs against a model identified on the classical log det design, which misses the certificate</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MODEL ============================ -->
+<section class="section" id="model">
+  <div class="container is-max-desktop">
+    <div class="columns is-vcentered">
+      <div class="column is-three-fifths">
+        <figure class="figure-card">
+          <img src="static/images/f_model.png" alt="Identified parameters of the H1-2 against the CAD model" loading="lazy">
+          <figcaption>Identified bodies and joint friction against the CAD model. The split of mass along a limb is set by the prior.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <h2 class="title is-3">The identified H1-2</h2>
+        <ul class="takeaways">
+          <li><b>4.5&nbsp;kg heavier</b> than the CAD model (71.4 against 67.0&nbsp;kg), mostly in the torso.</li>
+          <li><b>Arm mass further out:</b> the forearm more than doubles, and the inertia about the shoulder rises by more than a third.</li>
+          <li><b>Joint friction</b>, absent from the CAD model: Coulomb, viscous and load-dependent.</li>
+          <li><b>Released</b> as URDF and MuJoCo models with the joint parameters and the posterior uncertainty.</li>
+        </ul>
+        <div class="publication-links left">
+          <a class="button is-rounded is-dark" data-link="model"><span class="icon"><i class="fas fa-robot"></i></span><span>H1-2 model</span></a>
+          <a class="button is-rounded is-dark" data-link="code"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ POLICIES ============================ -->
+<section class="section band" id="policies">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Imitation policies</h2>
+      <p class="subtitle is-5">Same motions, same training, two models: CAD or identified, without or with the same domain randomization. 15 seeds each, 60 runs on the robot, no fall</p>
+    </div>
+
+    <figure class="figure-card">
+      <img src="static/images/f_motion.png" alt="The nine human motions of the chain and the robot" loading="lazy">
+      <figcaption>The nine human motions of the chain (AMASS), and the real robot at the same instant.</figcaption>
+    </figure>
+
+    <div class="carousel mt-5" data-carousel aria-label="Policies">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Nine human motions in a row</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/motions.jpg"><source src="static/videos/motions.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">The four conditions, at 4&times;</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/conditions.jpg"><source src="static/videos/conditions.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide figure-slide">
+          <h4 class="slide-title">Which simulator predicts the robot?</h4>
+          <img src="static/images/f_cross.png" alt="Error of the CAD simulator against the identified one, per run" loading="lazy">
+          <figcaption>Each robot run against the rollout of the same policy in the two simulators. Below the diagonal, the identified simulator is closer.</figcaption>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+
+    <div class="stats mt-5">
+      <div class="stat"><div class="stat-num">−12&nbsp;%</div><div class="stat-lab">mechanical work on the robot, without randomization</div></div>
+      <div class="stat"><div class="stat-num">≈&nbsp;½</div><div class="stat-lab">base drift, without randomization (a third less with it)</div></div>
+      <div class="stat"><div class="stat-num">43 → 6&nbsp;%</div><div class="stat-lab">gap of mechanical work between the robot and the simulator the policy was trained in, CAD → identified</div></div>
+      <div class="stat"><div class="stat-num">14 / 14</div><div class="stat-lab">measures where the identified simulator is closer to the robot in most runs</div></div>
+    </div>
+
+    <ul class="takeaways">
+      <li><b>The model helps:</b> a steadier base and less effort, while the joint angle error changes by at most 0.2°.</li>
+      <li><b>Randomization does not replace it:</b> with the same generic randomization on both models, the identified one keeps its advantage on the effort, the velocities and the fidelity of the simulator.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ BIBTEX ============================ -->
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop">
+    <div class="bib-head">
+      <h2 class="title is-4 mb-0">BibTeX</h2>
+      <button class="button is-small is-rounded" id="copy-bib"><span class="icon"><i class="far fa-copy"></i></span><span>Copy</span></button>
+    </div>
+    <pre id="bibtex-code"><code>@article{roux2026certified,
+      title={Certified Exciting Trajectories to Identify the Limbs of a Full-Size Humanoid for Sim-to-Real Imitation},
+      author={Constant Roux and Mathias Gatineau and Vincent Bonnet and Thomas Flayols and Olivier Stasse and Philippe Souères},
+      year={2026},
+      note={Preprint},
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered is-size-7">
+      <p>This project was provided with computing HPC and storage resources by GENCI at IDRIS thanks to the grant 2026-AD011016104R1 on the supercomputer Jean Zay's V100 and H100 partitions.</p>
+      <p>
+        This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+        Template from <a href="https://nerfies.github.io/">Nerfies</a> and <a href="https://constraints-as-terminations.github.io/">Constraints-as-Terminations</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

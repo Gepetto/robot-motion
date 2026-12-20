@@ -14,6 +14,10 @@ website/
   bolt/                 Constrained Reinforcement Learning for Unstable Point-Feet Bipedal Locomotion Applied to the Bolt Robot
     index.html          merged from Gepetto/BoltLocomotion, in the format of ddr/ (same stylesheet, blue accent)
     static/
+  certified-sysid/      Certified Exciting Trajectories for Sim-to-Real Identification of a Full-Size Humanoid
+    index.html          format of ddr/ (same stylesheet and scripts)
+    static/
+    make_media.py
 ```
 
 Open `index.html` in a browser, or serve the folder:
@@ -30,7 +34,7 @@ cd website && python3 -m http.server 8000     # http://localhost:8000
 
 ## Publishing (GitHub Pages)
 
-Push the content of `website/` as the root of the published branch (or publish this folder), and enable Pages on that branch. With the repository `robot-motion`, the pages are then at `https://<owner>.github.io/robot-motion/` (list), `…/robot-motion/ddr/` and `…/robot-motion/bolt/`.
+Push the content of `website/` as the root of the published branch (or publish this folder), and enable Pages on that branch. With the repository `robot-motion`, the pages are then at `https://<owner>.github.io/robot-motion/` (list), `…/robot-motion/ddr/`, `…/robot-motion/bolt/` and `…/robot-motion/certified-sysid/`.
 
 Before making the pages public:
 - the pages show the names of the authors and the non-anonymous video: keep the repository private until the decision if the review requires anonymity;
@@ -53,6 +57,16 @@ python3 website/ddr/make_media.py --force    # rebuilds everything
 - Hardware clips: cut, zoomed and mirrored as in the video (`videos/sync.json`, set with `scripts/sync_tool.py`), with faces blurred.
 
 Run it again after the final video, to refresh the clips.
+
+## Certified SysId project page (`certified-sysid/`)
+
+Paper (preprint) and code: the `robot_identification` repository. Links of the buttons: `certified-sysid/static/js/links.js`.
+Media from the paper figures and the supplementary video of that repository (`videos/supplementary_video.mp4`, built by its `scripts/make_video.py`):
+
+```
+python3 certified-sysid/make_media.py                 # builds what is missing (--repo <path>: robot_identification, default ../robot_identification)
+python3 certified-sysid/make_media.py --force         # rebuilds everything, e.g. after a new video (clip times in CLIPS)
+```
 
 ## License
 
