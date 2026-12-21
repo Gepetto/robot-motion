@@ -18,6 +18,11 @@ website/
     index.html          format of ddr/ (same stylesheet and scripts)
     static/
     make_media.py
+  stairs-from-flat-ground/  From Flat-Ground Recordings to Stair Climbing: Fast Humanoid Training through a World Model
+    index.html          format of ddr/ (same stylesheet and scripts)
+    static/
+    make_media.py
+    make_mosaic.py      background and gallery clips, faces blurred
 ```
 
 Open `index.html` in a browser, or serve the folder:
@@ -34,7 +39,7 @@ cd website && python3 -m http.server 8000     # http://localhost:8000
 
 ## Publishing (GitHub Pages)
 
-Push the content of `website/` as the root of the published branch (or publish this folder), and enable Pages on that branch. With the repository `robot-motion`, the pages are then at `https://<owner>.github.io/robot-motion/` (list), `…/robot-motion/ddr/`, `…/robot-motion/bolt/` and `…/robot-motion/certified-sysid/`.
+Push the content of `website/` as the root of the published branch (or publish this folder), and enable Pages on that branch. With the repository `robot-motion`, the pages are then at `https://<owner>.github.io/robot-motion/` (list), `…/robot-motion/ddr/`, `…/robot-motion/bolt/`, `…/robot-motion/certified-sysid/` and `…/robot-motion/stairs-from-flat-ground/`.
 
 Before making the pages public:
 - the pages show the names of the authors and the non-anonymous video: keep the repository private until the decision if the review requires anonymity;
@@ -67,6 +72,30 @@ Media from the paper figures and the supplementary video of that repository (`vi
 python3 certified-sysid/make_media.py                 # builds what is missing (--repo <path>: robot_identification, default ../robot_identification)
 python3 certified-sysid/make_media.py --force         # rebuilds everything, e.g. after a new video (clip times in CLIPS)
 ```
+
+## Stairs from Flat Ground project page (`stairs-from-flat-ground/`)
+
+Paper: `paper/workshop.tex` of `super-blink-mimic-paper`. Links of the buttons: `stairs-from-flat-ground/static/js/links.js`.
+Media from the paper figures, the simulation videos of `super-blink-mimic` (`logs/extend_mimic/videos_2026-12-18`) and the GoPro videos of the R1 (`R1_stairs_v69`):
+
+```
+python3 stairs-from-flat-ground/make_media.py --paper <paper dir> --sim <sim videos dir> --robot <R1_stairs_v69 dir> --simpage <project_page_videos dir>   # builds what is missing
+python3 stairs-from-flat-ground/make_media.py --force ...                                                             # rebuilds everything (clip times and crops in ROBOT)
+```
+
+`--simpage`: `logs/extend_mimic/project_page_videos` of `super-blink-mimic` (training grid, curriculum, evolution over training, tracking), relabelled in English.
+Only the afternoon sessions (final policies) are used. Most robot clips come from the clips of `static/videos/mosaic/` (run `make_mosaic.py` first); the `GX012000` cuts are not blurred: check them before making the page public.
+
+The comparisons of the ablation section (`cmp_*`) put ours (top row) above each variant (bottom row); the runs are in `COMPARE` of `make_media.py`.
+
+Hero background and gallery (`static/videos/mosaic/`): the sorted clips of `R1_stairs_v69/sorted`, cropped on the right, with the faces blurred (OpenCV YuNet detector, model `face_detection_yunet_2023mar.onnx` of opencv_zoo; `pip install opencv-python-headless numpy`):
+
+```
+python3 stairs-from-flat-ground/make_mosaic.py --model <yunet.onnx> --preview <dir>   # builds what is missing, writes contact sheets to check
+python3 stairs-from-flat-ground/make_mosaic.py --model <yunet.onnx> --force           # rebuilds everything
+```
+
+Check the contact sheets: add a box in `MANUAL` for a missed face, list in `NO_BLUR` a clip with nobody in it (the detector then only blurs the robot), and in `EXCLUDE` a clip to leave out.
 
 ## License
 

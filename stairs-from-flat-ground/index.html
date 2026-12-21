@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Flat-Ground Recordings to Stair Climbing: Fast Humanoid Training through a World Model</title>
+  <meta name="description" content="Stair motions for a humanoid generated from flat-ground motion capture, by drawing a terrain under the footsteps and retargeting in simulation, and a stair-climbing policy trained through a world model in 46 minutes on one GPU, deployed on the Unitree R1.">
+  <meta name="keywords" content="humanoid, stair climbing, motion retargeting, world model, imitation learning, reinforcement learning, Unitree R1">
+  <!-- Remove the next line when the page is made public -->
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="From Flat-Ground Recordings to Stair Climbing: Fast Humanoid Training through a World Model">
+  <meta property="og:image" content="static/images/teaser_real.jpg">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="static/images/laasicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Google+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/links.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <a href="../index.html" class="back" title="All projects">&larr; Projects</a>
+  <a href="#top" class="brand">Stairs from Flat Ground</a>
+  <div class="topnav-links">
+    <a href="#video">Video</a>
+    <a href="#abstract">Abstract</a>
+    <a href="#motions">Motions</a>
+    <a href="#training">Training</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#ablation">Ablation</a>
+    <a href="#robot">Robot</a>
+    <a href="#recovery">Recovery</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ============================ HERO ============================ -->
+<header class="hero hero-mosaic" id="top">
+  <div class="mosaic-bg" aria-hidden="true">
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012002_up_big.jpg"><source src="static/videos/mosaic/gx012002_up_big.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012002_down_small.jpg"><source src="static/videos/mosaic/gx012002_down_small.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012004_up_small.jpg"><source src="static/videos/mosaic/gx012004_up_small.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012002_down_big.jpg"><source src="static/videos/mosaic/gx012002_down_big.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012002_up_and_down.jpg"><source src="static/videos/mosaic/gx012002_up_and_down.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012006_backward.jpg"><source src="static/videos/mosaic/gx012006_backward.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012006_sideway_2.jpg"><source src="static/videos/mosaic/gx012006_sideway_2.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012003_push_front_down.jpg"><source src="static/videos/mosaic/gx012003_push_front_down.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012003_push_backward_up.jpg"><source src="static/videos/mosaic/gx012003_push_backward_up.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012002_hard_push.jpg"><source src="static/videos/mosaic/gx012002_hard_push.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012004_up_big.jpg"><source src="static/videos/mosaic/gx012004_up_big.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline preload="auto" poster="static/videos/mosaic/gx012000_up_small.jpg"><source src="static/videos/mosaic/gx012000_up_small.mp4" type="video/mp4"></video>
+  </div>
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title publication-title hero-big">From Flat-Ground Recordings<br>to <span class="accent">Stair Climbing</span></h1>
+      <p class="hero-sub">Fast Humanoid Training through a World Model</p>
+
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><a href="https://www.linkedin.com/in/mathias-gatineau/">Mathias Gatineau</a><sup>1,*</sup>,</span>
+        <span class="author-block"><a href="https://constantroux.github.io/">Constant Roux</a><sup>1,*</sup>,</span>
+        <span class="author-block">Philippe Souères<sup>1</sup>,</span>
+        <span class="author-block">Nicolas Mansard<sup>1,2</sup>,</span>
+        <span class="author-block"><a href="https://homepages.laas.fr/ostasse/hugo/">Olivier Stasse</a><sup>1,2</sup></span>
+      </div>
+      <div class="is-size-6 publication-affiliations">
+        <span><sup>1</sup> LAAS-CNRS, Université de Toulouse, CNRS, France</span>
+        <span><sup>2</sup> Artificial and Natural Intelligence Toulouse Institute (ANITI), France</span>
+        <span><sup>*</sup> Equal contribution</span>
+      </div>
+
+      <!-- The links are set in static/js/links.js: a button without link stays greyed out -->
+      <div class="publication-links">
+        <a class="button is-rounded is-dark" data-link="paper"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span></a>
+        <a class="button is-rounded is-dark" data-link="arxiv"><span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span></a>
+        <a class="button is-rounded is-dark" data-link="video"><span class="icon"><i class="fas fa-play"></i></span><span>Video</span></a>
+        <a class="button is-rounded is-dark" data-link="code"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#video" aria-label="Scroll to the video">&#8964;</a>
+</header>
+
+<!-- ============================ VIDEO ============================ -->
+<section class="section teaser" id="video">
+  <div class="container is-max-desktop">
+    <div class="mosaic-grid cols-3 teaser-grid">
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_up_big_hd.mp4" aria-label="Up four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_up_big.jpg"><source src="static/videos/mosaic/gx012002_up_big.mp4" type="video/mp4"></video>
+        <span>Up four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_up_big_hd.mp4" aria-label="Up four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_up_big.jpg"><source src="static/videos/mosaic/gx012004_up_big.mp4" type="video/mp4"></video>
+        <span>Up four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_up_small_hd.mp4" aria-label="Up six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_up_small.jpg"><source src="static/videos/mosaic/gx012004_up_small.mp4" type="video/mp4"></video>
+        <span>Up six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_up_and_down_hd.mp4" aria-label="Up 15 cm, down 10 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_up_and_down.jpg"><source src="static/videos/mosaic/gx012002_up_and_down.mp4" type="video/mp4"></video>
+        <span>Up 15&nbsp;cm, down 10&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_backward_up_hd.mp4" aria-label="Recovery: pushed from behind, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_backward_up.jpg"><source src="static/videos/mosaic/gx012003_push_backward_up.mp4" type="video/mp4"></video>
+        <span>Recovery: pushed from behind, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012000_up_big_recovery_hd.mp4" aria-label="Recovery: a slip, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012000_up_big_recovery.jpg"><source src="static/videos/mosaic/gx012000_up_big_recovery.mp4" type="video/mp4"></video>
+        <span>Recovery: a slip, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_down_small_hd.mp4" aria-label="Down six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_down_small.jpg"><source src="static/videos/mosaic/gx012002_down_small.mp4" type="video/mp4"></video>
+        <span>Down six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012006_backward_hd.mp4" aria-label="Backward, down 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012006_backward.jpg"><source src="static/videos/mosaic/gx012006_backward.mp4" type="video/mp4"></video>
+        <span>Backward, down 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_front_down_hd.mp4" aria-label="Recovery: pushed from the front">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_front_down.jpg"><source src="static/videos/mosaic/gx012003_push_front_down.mp4" type="video/mp4"></video>
+        <span>Recovery: pushed from the front</span>
+      </button>
+    </div>
+    <p class="subtitle is-6 has-text-centered mt-4">
+      The Unitree R1 on a staircase with four 15&nbsp;cm steps on one side and six 10&nbsp;cm steps on the other, steered with a joystick, then pushed with a pole.
+      The policy never saw a recording of a person on stairs: its stair motions are generated from flat-ground motion capture.
+    </p>
+
+    <div class="stats mt-5 mb-0">
+      <div class="stat"><div class="stat-num">46&nbsp;min</div><div class="stat-lab">to generate the motions and train the policy, on one consumer GPU</div></div>
+      <div class="stat"><div class="stat-num">14&nbsp;min</div><div class="stat-lab">of motion, all from flat-ground recordings</div></div>
+      <div class="stat"><div class="stat-num">1&nbsp;&rarr;&nbsp;99&nbsp;%</div><div class="stat-lab">of 16&nbsp;cm steps climbed in simulation, without and with the generated motions</div></div>
+      <div class="stat"><div class="stat-num">9&nbsp;/&nbsp;9</div><div class="stat-lab">climbs of four 15&nbsp;cm steps on the real robot</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABSTRACT ============================ -->
+<section class="section pt-0" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Recordings of people climbing stairs are scarce, whereas motion capture on flat ground is abundant.
+            We generate stair motions for a humanoid robot from flat-ground clips, by drawing stairs and obstacles under the footsteps and retargeting the clip to the robot in a simulator that contains this terrain.
+            With these motions, we extend SuperMimic, a motion tracker trained through a learned world model, to stairs: a tracking encoder and a decoder learn to track the motions, and a velocity encoder learns to use this decoder to climb from velocity commands and a height scan.
+          </p>
+          <p>
+            Generating 14&nbsp;minutes of motion and training the policy take 46&nbsp;minutes in total on one consumer GPU.
+            In simulation, the Unitree R1 climbs 16, 18 and 20&nbsp;cm steps in 99, 97 and 88&nbsp;% of the trials, although its reference stairs have steps of at most 13&nbsp;cm, with a training curriculum of steps up to 22&nbsp;cm.
+            On the real robot, with motion capture and a known map of the staircase, it climbed four 15&nbsp;cm steps in all 9 trials.
+          </p>
+          <p>
+            Without the motions on terrain, the success on 16&nbsp;cm steps falls to 1&nbsp;%, unless the velocity reward also trains the decoder: the robot then climbs the highest steps more reliably, but hops, puts both feet on most steps and spends 23 to 31&nbsp;% more energy.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MOTIONS ============================ -->
+<section class="section band" id="motions">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Motions on terrain from flat-ground clips</h2>
+      <p class="subtitle is-5">Draw a terrain under the footsteps, then retargeting in a simulator that contains it</p>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-half">
+        <figure class="figure-card">
+          <img src="static/images/augddr.png" alt="One flat-ground recording and the motions generated from it on three terrains" loading="lazy">
+          <figcaption>One flat-ground human recording, and the motions generated from it for the R1 on flat ground and on three terrains drawn under its footsteps. The robot is drawn at its first six steps, from light to dark.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <div class="factor">
+          <span class="factor-tag">1</span>
+          <div>
+            <h3 class="title is-6">Terrain under the footsteps</h3>
+            <p>Each stance of a foot defines a foothold. An edge may only lie halfway between two consecutive footholds, so that no stance straddles it. Stairs, a single step or a block are drawn this way, with a random height: one recording gives several motions.</p>
+          </div>
+        </div>
+        <div class="factor">
+          <span class="factor-tag">2</span>
+          <div>
+            <h3 class="title is-6">Reference on the terrain</h3>
+            <p>The keypoints are only moved vertically: each foot is raised to its foothold and changes level during the swing, early for a step up and late for a step down, so that it clears the edge. This reference fits the terrain but ignores the dynamics.</p>
+          </div>
+        </div>
+        <div class="factor">
+          <span class="factor-tag">3</span>
+          <div>
+            <h3 class="title is-6">Retargeting in simulation</h3>
+            <p><a href="../ddr/index.html">Direct Dynamic Retargeting</a> tracks the keypoints with sampling-based MPC in MuJoCo, on the terrain. Points sampled on the terrain join the interaction graph and anchor the feet to the edges. Contacts and balance come from the physics; clips that fall or sink into the terrain are rejected.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats mt-5 mb-0">
+      <div class="stat"><div class="stat-num">132</div><div class="stat-lab">training clips, from 125 flat-ground human recordings</div></div>
+      <div class="stat"><div class="stat-num">6.0&nbsp;min</div><div class="stat-lab">on flat ground (59 clips)</div></div>
+      <div class="stat"><div class="stat-num">5.4&nbsp;min</div><div class="stat-lab">on stairs, up and down, steps up to 13&nbsp;cm (48 clips)</div></div>
+      <div class="stat"><div class="stat-num">2.7&nbsp;min</div><div class="stat-lab">on single steps and blocks, up to 17.3&nbsp;cm (25 clips)</div></div>
+    </div>
+
+    <figure class="figure-card mt-5">
+      <h4 class="slide-title">The final policy tracking generated motions, in simulation</h4>
+      <video data-autoplay muted loop playsinline preload="none" poster="static/videos/tracking.jpg"><source src="static/videos/tracking.mp4" type="video/mp4"></video>
+      <figcaption>Blue ghost: the reference, generated from a flat-ground recording; grey: the robot. For each category, a clip of median tracking error (7 to 14&nbsp;cm on the base position), not the best one.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ TRAINING ============================ -->
+<section class="section" id="training">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Training in imagination</h2>
+      <p class="subtitle is-5">SuperMimic, extended to terrain: the decoder learns to climb from the motions, the velocity encoder learns to use it</p>
+    </div>
+
+    <figure class="figure-card">
+      <svg class="pipeline" viewBox="0 0 760 250" role="img" aria-label="Tracking and velocity encoders share one decoder, which acts in a frozen world model over 32 imagined steps">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker>
+        </defs>
+        <g class="io">
+          <text x="70" y="52">reference</text><text x="70" y="70">motion</text>
+          <text x="70" y="162">command,</text><text x="70" y="180">height scan</text>
+        </g>
+        <rect class="box track" x="160" y="35" width="130" height="50" rx="8"/><text class="lab" x="225" y="56">tracking</text><text class="lab" x="225" y="74">encoder</text>
+        <rect class="box vel" x="160" y="145" width="130" height="50" rx="8"/><text class="lab" x="225" y="166">velocity</text><text class="lab" x="225" y="184">encoder</text>
+        <rect class="box track" x="360" y="90" width="120" height="50" rx="8"/><text class="lab" x="420" y="120">decoder</text>
+        <rect class="box wm" x="550" y="90" width="120" height="50" rx="8"/><text class="lab" x="610" y="111">world model</text><text class="lab small" x="610" y="128">+ exact terrain</text>
+        <text class="io" x="725" y="112">next</text><text class="io" x="725" y="128">state</text>
+        <path class="ln" d="M118,60 H158" marker-end="url(#arr)"/>
+        <path class="ln" d="M128,170 H158" marker-end="url(#arr)"/>
+        <path class="ln" d="M290,60 L358,104" marker-end="url(#arr)"/><text class="z" x="330" y="72">z</text>
+        <path class="ln" d="M290,170 L358,126" marker-end="url(#arr)"/><text class="z" x="330" y="168">z</text>
+        <path class="ln" d="M480,115 H548" marker-end="url(#arr)"/><text class="z" x="514" y="108">a</text>
+        <path class="ln" d="M670,115 H700" marker-end="url(#arr)"/>
+        <path class="ln" d="M725,138 V222 H70 V192" marker-end="url(#arr)"/>
+        <text class="note" x="400" y="240">repeated over 32 imagined steps, gradients backpropagated through the world model</text>
+      </svg>
+      <div class="legend mt-3 mb-0">
+        <span class="chip" style="--c:#8a93a3"><b>&#9632;</b>learns from tracking</span>
+        <span class="chip" style="--c:#2a78d6"><b>&#9633;</b>learns from velocity</span>
+        <span class="chip" style="--c:#5b6270"><b>&#9482;</b>trained apart, frozen during the policy update</span>
+      </div>
+      <figcaption>The policy controls the robot inside a learned world model and learns by backpropagation through it. The decoder learns to move from the motions only; the velocity encoder learns to use this decoder. On the robot, only the velocity encoder and the decoder run.</figcaption>
+    </figure>
+
+    <div class="changes mt-5">
+        <h3 class="title is-5 has-text-centered">Four changes for terrain</h3>
+        <ul class="takeaways mt-2">
+          <li><b>Height scan</b> (25&times;17 cells, 5&nbsp;cm) in the world model, computed exactly from the known terrain at every imagined state; the velocity encoder sees it with position, heading and height errors.</li>
+          <li><b>Motions on terrain</b> among the tracked clips, each simulated on its own terrain: they are the decoder's only examples of climbing.</li>
+          <li><b>Two penalties</b> in the velocity reward: the missing share of the commanded speed, so the robot does not stop before the first step, and the depth of the sole inside the steps, which moves the toe away from the risers.</li>
+          <li><b>A curriculum</b> of stairs from 2 to 22&nbsp;cm, crates, blocks, bars and gaps, over 10 levels, that extends the skill beyond the heights of the motions.</li>
+        </ul>
+    </div>
+
+    <figure class="figure-card mt-5">
+      <h4 class="slide-title">The simulated robots that collect the data</h4>
+      <video data-autoplay muted loop playsinline preload="none" poster="static/videos/train_grid.jpg"><source src="static/videos/train_grid.mp4" type="video/mp4"></video>
+      <figcaption>210 worlds as in training: 7 terrain types in columns (stairs up, stairs down, crate, blocks, bar, gap, flat), 10 levels along each, random velocity commands and domain randomization. A robot that falls is reset on its cell.</figcaption>
+    </figure>
+
+    <figure class="figure-card mt-4">
+      <h4 class="slide-title">Terrains of the curriculum, crossed by the final policy</h4>
+      <img src="static/images/curriculum.png" alt="Stairs up and down, crate, random blocks, bar and gap crossed by the policy" loading="lazy">
+      <figcaption>Successful crossings at level 6 of 9, at 0.5&nbsp;m/s; the robot is drawn at three instants, from light to dark. The sizes are the ranges from level 0 to level 9 (gap: its length).</figcaption>
+    </figure>
+
+    <h3 class="title is-5 has-text-centered mt-6">Each terrain, from the easiest level to the hardest</h3>
+    <div class="carousel" data-carousel aria-label="Curriculum">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Stairs up, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_stairs_up.jpg"><source src="static/videos/ladder_stairs_up.mp4" type="video/mp4"></video>
+          <figcaption>One robot per level, 0.5&nbsp;m/s forward. It climbs every level up to 18&nbsp;cm and falls on the 20 and 22&nbsp;cm steps of levels 8 and 9.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Stairs down, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_stairs_down.jpg"><source src="static/videos/ladder_stairs_down.mp4" type="video/mp4"></video>
+          <figcaption>Every level is crossed, down to 22&nbsp;cm steps.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Crate, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_crate.jpg"><source src="static/videos/ladder_crate.mp4" type="video/mp4"></video>
+          <figcaption>The robot falls at levels 7 to 9.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Random blocks, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_blocks.jpg"><source src="static/videos/ladder_blocks.mp4" type="video/mp4"></video>
+          <figcaption>The robot falls at level 9 only.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Bar, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_bar.jpg"><source src="static/videos/ladder_bar.mp4" type="video/mp4"></video>
+          <figcaption>Every level is crossed.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Gap, from level 0 to 9</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/ladder_gap.jpg"><source src="static/videos/ladder_gap.mp4" type="video/mp4"></video>
+          <figcaption>Every level is crossed.</figcaption>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SIMULATION ============================ -->
+<section class="section band" id="simulation">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Results in simulation</h2>
+      <p class="subtitle is-5">Unitree R1, 22 joints, MuJoCo Warp; 32 minutes of training on one RTX&nbsp;4090</p>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-three-fifths">
+        <figure class="figure-card">
+          <img src="static/images/training_time.png" alt="Success up the stairs against the training time" loading="lazy">
+          <figcaption>Success up the stairs during training. Lines: mean over five seeds; bands: lowest and highest seed. In the reference motions, the steps of stairs stop at 13&nbsp;cm.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <ul class="takeaways mt-0">
+          <li><b>4 minutes</b> (1000 iterations): 98&nbsp;% of the 10&nbsp;cm steps and 92&nbsp;% of the 13&nbsp;cm ones.</li>
+          <li><b>20 minutes</b>: the success on steps up to 18&nbsp;cm barely changes afterwards.</li>
+          <li><b>Beyond the references:</b> 99, 97 and 88&nbsp;% on 16, 18 and 20&nbsp;cm steps, at least 98&nbsp;% going down.</li>
+          <li><b>Other terrains:</b> 25&nbsp;cm crates (87&nbsp;%), 20&nbsp;cm bars (87&nbsp;%), 35&nbsp;cm gaps (91&nbsp;%).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="carousel mt-5" data-carousel aria-label="Simulation">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">During training: up 15&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/evolution_up.jpg"><source src="static/videos/evolution_up.mp4" type="video/mp4"></video>
+          <figcaption>Same start after 500, 1500, 3000 and 7000 iterations (1000 iterations take about 4 minutes). The robot falls at 500 iterations and climbs from 1500 on.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">During training: down 15&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/evolution_down.jpg"><source src="static/videos/evolution_down.mp4" type="video/mp4"></video>
+          <figcaption>Same start and checkpoints. At 500 iterations the robot does not go down, without falling; it crosses from 1500 on.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Ours on 16&nbsp;cm steps, up at two speeds and down</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/sim_ours.jpg"><source src="static/videos/sim_ours.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Gait: decoder trained by tracking only (ours) or also by the velocity reward</h4>
+          <video class="narrow" muted loop playsinline preload="none" poster="static/videos/sim_gait.jpg"><source src="static/videos/sim_gait.mp4" type="video/mp4"></video>
+          <figcaption>16&nbsp;cm steps, same start. Both climb, but with the velocity reward the robot hops and puts both feet on most treads.</figcaption>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABLATION ============================ -->
+<section class="section" id="ablation">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">What motions on terrain bring</h2>
+      <p class="subtitle is-5">Success up the stairs, and gait on 13&nbsp;cm steps. Mean &plusmn; standard deviation over seeds</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr>
+            <th rowspan="2">Decoder trained by</th><th rowspan="2">Motions on terrain</th>
+            <th colspan="4">Success up [%]</th><th colspan="2">Up 13&nbsp;cm steps</th>
+          </tr>
+          <tr><th>16&nbsp;cm</th><th>18&nbsp;cm</th><th>20&nbsp;cm</th><th>22&nbsp;cm</th><th>touchdowns / tread</th><th>energy / (mgd)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ours"><td>tracking</td><td>generated (ours)</td><td>99&plusmn;1</td><td>97&plusmn;2</td><td>88&plusmn;3</td><td>45&plusmn;15</td><td>1.28&plusmn;0.10</td><td>0.75&plusmn;0.02</td></tr>
+          <tr><td>tracking</td><td>none</td><td>1&plusmn;1</td><td>0</td><td>0</td><td>0</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>tracking + velocity</td><td>generated</td><td>100</td><td>100</td><td>100&plusmn;1</td><td>99&plusmn;1</td><td>1.93&plusmn;0.15</td><td>0.92&plusmn;0.02</td></tr>
+          <tr><td>tracking + velocity</td><td>none</td><td>99&plusmn;1</td><td>99&plusmn;1</td><td>99&plusmn;2</td><td>97&plusmn;2</td><td>1.78&plusmn;0.28</td><td>0.98&plusmn;0.02</td></tr>
+          <tr class="sep"><td>tracking</td><td>recorded on stairs (KIT)</td><td>100</td><td>98&plusmn;3</td><td>72&plusmn;17</td><td>26&plusmn;29</td><td>2.03&plusmn;0.04</td><td>0.91&plusmn;0.03</td></tr>
+          <tr><td>tracking</td><td>generated, geometric retargeting</td><td>99&plusmn;1</td><td>96&plusmn;4</td><td>79&plusmn;7</td><td>35&plusmn;7</td><td>1.57&plusmn;0.21</td><td>0.83&plusmn;0.05</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Touchdowns per tread: 1 when the robot climbs step over step, 2 when it puts both feet on each tread. Energy: positive work of the joints divided by the weight and the horizontal distance. &ndash;: too few robots cross the stairs. Five seeds for ours and for the variant without motions on terrain, three for the others.</p>
+
+    <div class="columns is-vcentered mt-5">
+      <div class="column is-half">
+        <figure class="figure-card">
+          <img src="static/images/gait.png" alt="Ours climbs step over step; with the velocity reward the robot hops" loading="lazy">
+          <figcaption>The same 16&nbsp;cm staircase, from the same start. Left: ours. Right: decoder also trained by the velocity reward, without motions on terrain. Both climb.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <ul class="takeaways mt-0">
+          <li><b>Needed to climb:</b> with a decoder trained by tracking only, the robot climbs 1&nbsp;% of the 16&nbsp;cm stairs without the generated motions, 99&nbsp;% with them.</li>
+          <li><b>Reliability or gait:</b> letting the velocity reward train the decoder climbs the highest steps, but the robot hops (both feet in the air 4 to 20&nbsp;% of the climb, against less than 0.4&nbsp;%) and spends 23 to 31&nbsp;% more energy.</li>
+          <li><b>Flat-ground recordings suffice:</b> replacing the generated stair clips by recordings of people on real stairs does not improve the policy, which then puts both feet on almost every tread.</li>
+          <li><b>The terrain matters most:</b> a geometric retargeting of the same clips also climbs; retargeting in simulation mainly lowers the energy going up, by 10&nbsp;%.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="title is-4 has-text-centered mt-6">Ablations in video</h3>
+    <p class="has-text-centered mb-4">Ours (top row, green label) against each variant (bottom row), on the same 16&nbsp;cm staircase with the same commands.</p>
+    <div class="carousel" data-carousel aria-label="Ablations">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Without motions on terrain: the robot cannot climb</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/cmp_no_terrain.jpg"><source src="static/videos/cmp_no_terrain.mp4" type="video/mp4"></video>
+          <figcaption>Trained on flat-ground motions only, the policy stumbles on the first steps and falls: 1&nbsp;% success on 16&nbsp;cm steps, against 99&nbsp;% for ours.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Decoder also trained by the velocity reward: it climbs, but hops</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/cmp_velocity.jpg"><source src="static/videos/cmp_velocity.mp4" type="video/mp4"></video>
+          <figcaption>The robot reaches the top, but jumps from tread to tread with both feet, and spends about 23&nbsp;% more energy. Ours climbs step over step.</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Velocity reward, no motions on terrain</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/cmp_no_terrain_velocity.jpg"><source src="static/videos/cmp_no_terrain_velocity.mp4" type="video/mp4"></video>
+          <figcaption>The velocity reward alone gets the robot up, with the same hopping gait and the highest energy of all variants (+31&nbsp;%).</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Recorded stairs (KIT) instead of generated ones</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/cmp_kit.jpg"><source src="static/videos/cmp_kit.mp4" type="video/mp4"></video>
+          <figcaption>Motion capture of people on real stairs does not help: the robot puts both feet on almost every tread (2.03 touchdowns per tread, against 1.28) and climbs the 20&nbsp;cm steps less often (72&nbsp;% against 88&nbsp;%).</figcaption>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Geometric retargeting instead of retargeting in simulation</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/cmp_geometric.jpg"><source src="static/videos/cmp_geometric.mp4" type="video/mp4"></video>
+          <figcaption>Left: ours. Right: the same generated clips, retargeted geometrically: the policy still climbs, but less reliably on high steps and with 10&nbsp;% more energy.</figcaption>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ROBOT ============================ -->
+<section class="section band" id="robot">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">On the real Unitree R1</h2>
+      <p class="subtitle is-5">The five seeds, deployed without further training. The height scan comes from motion capture and the known geometry of the staircase</p>
+    </div>
+
+    <div class="carousel" data-carousel aria-label="Robot experiments">
+      <div class="carousel-track">
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Up four 15&nbsp;cm steps, down six 10&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/up15_down10.jpg"><source src="static/videos/up15_down10.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Up six 10&nbsp;cm steps, down four 15&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/up10_down15.jpg"><source src="static/videos/up10_down15.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Backward, down the 15&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/backward.jpg"><source src="static/videos/backward.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Sideways, down the 10&nbsp;cm steps</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/sideways_down.jpg"><source src="static/videos/sideways_down.mp4" type="video/mp4"></video>
+        </figure>
+        <figure class="slide video-slide">
+          <h4 class="slide-title">Sideways on the 15&nbsp;cm steps: the climb fails</h4>
+          <video muted loop playsinline preload="none" poster="static/videos/sideways_attempt.jpg"><source src="static/videos/sideways_attempt.mp4" type="video/mp4"></video>
+        </figure>
+      </div>
+      <button class="carousel-btn prev" aria-label="Previous">&#8249;</button>
+      <button class="carousel-btn next" aria-label="Next">&#8250;</button>
+      <div class="carousel-dots"></div>
+    </div>
+
+    <div class="columns is-vcentered mt-5">
+      <div class="column is-half">
+        <div class="table-wrap">
+          <table class="results compact">
+            <thead>
+              <tr><th></th><th>s0</th><th>s1</th><th>s2</th><th>s3</th><th>s4</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr class="ours"><td>Up, four 15&nbsp;cm steps</td><td>4/4</td><td>1/1</td><td>1/1</td><td>2/2</td><td>1/1</td><td>9/9</td></tr>
+              <tr><td>Down, four 15&nbsp;cm steps</td><td>1/1</td><td>0/1</td><td>1/1</td><td>2/2</td><td>1/1</td><td>5/6</td></tr>
+              <tr><td>Up, six 10&nbsp;cm steps</td><td>1/4</td><td>&ndash;</td><td>1/1</td><td>1/1</td><td>1/1</td><td>4/7</td></tr>
+              <tr><td>Down, six 10&nbsp;cm steps</td><td>3/3</td><td>&ndash;</td><td>1/1</td><td>2/2</td><td>1/1</td><td>7/7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">All the trials of the final policies with a joystick (successes / trials). Climbs are forward; two of the descents, one on each side, are backward.</p>
+      </div>
+      <div class="column">
+        <ul class="takeaways mt-0">
+          <li><b>Failures:</b> one fall of seed&nbsp;1 on the way down; on the 10&nbsp;cm steps, seed&nbsp;0 twice left the stairs by the side, and once the motion capture came back from a freeze with the heading reversed, so the scan showed the terrain behind the robot.</li>
+          <li><b>A misaligned scan:</b> the pelvis frame was off by about 12° in the motion capture, against at most 3° in training.</li>
+          <li><b>Few trials:</b> too few, and too unevenly spread over the seeds, to compare seeds or estimate a success rate.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RECOVERY ============================ -->
+<section class="section" id="recovery">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">Recovery</h2>
+      <p class="subtitle is-5">Pushed with a pole, or slipping on a step, the robot catches itself on the stairs. Click a clip to enlarge it</p>
+    </div>
+    <div class="mosaic-grid cols-3">
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_front_down_hd.mp4" aria-label="Recovery: Pushed from the front, back down">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_front_down.jpg"><source src="static/videos/mosaic/gx012003_push_front_down.mp4" type="video/mp4"></video>
+        <span>Pushed from the front, back down</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_backward_up_hd.mp4" aria-label="Recovery: Pushed from behind, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_backward_up.jpg"><source src="static/videos/mosaic/gx012003_push_backward_up.mp4" type="video/mp4"></video>
+        <span>Pushed from behind, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_hard_push_hd.mp4" aria-label="Recovery: Hard push with a pole">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_hard_push.jpg"><source src="static/videos/mosaic/gx012002_hard_push.mp4" type="video/mp4"></video>
+        <span>Hard push with a pole</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_small_push_hd.mp4" aria-label="Recovery: Small push with a pole">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_small_push.jpg"><source src="static/videos/mosaic/gx012002_small_push.mp4" type="video/mp4"></video>
+        <span>Small push with a pole</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012000_up_big_recovery_hd.mp4" aria-label="Recovery: A slip, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012000_up_big_recovery.jpg"><source src="static/videos/mosaic/gx012000_up_big_recovery.mp4" type="video/mp4"></video>
+        <span>A slip, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx011999_s1_up_big_recovery_hd.mp4" aria-label="Recovery: A slip, up 15 cm (seed 1)">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx011999_s1_up_big_recovery.jpg"><source src="static/videos/mosaic/gx011999_s1_up_big_recovery.mp4" type="video/mp4"></video>
+        <span>A slip, up 15&nbsp;cm (seed 1)</span>
+      </button>
+    </div>
+    <p class="table-note has-text-centered mt-3">In the pushes the command is released: the robot keeps climbing once on the stairs, and goes down backward between two pushes.</p>
+  </div>
+</section>
+
+<!-- ============================ GALLERY ============================ -->
+<section class="section band" id="gallery">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered section-head">
+      <h2 class="title is-3">All the experiments</h2>
+      <p class="subtitle is-5">Clips of the real R1 with the final policies, including the failures. Click a clip to enlarge it</p>
+    </div>
+    <div class="mosaic-grid">
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_up_big_hd.mp4" aria-label="Up four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_up_big.jpg"><source src="static/videos/mosaic/gx012002_up_big.mp4" type="video/mp4"></video>
+        <span>Up four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_down_small_hd.mp4" aria-label="Down six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_down_small.jpg"><source src="static/videos/mosaic/gx012002_down_small.mp4" type="video/mp4"></video>
+        <span>Down six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_up_small_hd.mp4" aria-label="Up six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_up_small.jpg"><source src="static/videos/mosaic/gx012004_up_small.mp4" type="video/mp4"></video>
+        <span>Up six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_down_big_hd.mp4" aria-label="Down four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_down_big.jpg"><source src="static/videos/mosaic/gx012002_down_big.mp4" type="video/mp4"></video>
+        <span>Down four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_up_and_down_hd.mp4" aria-label="Up 15 cm, down 10 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_up_and_down.jpg"><source src="static/videos/mosaic/gx012002_up_and_down.mp4" type="video/mp4"></video>
+        <span>Up 15&nbsp;cm, down 10&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012006_backward_hd.mp4" aria-label="Backward, down 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012006_backward.jpg"><source src="static/videos/mosaic/gx012006_backward.mp4" type="video/mp4"></video>
+        <span>Backward, down 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012006_sideway_2_hd.mp4" aria-label="Sideways, down 10 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012006_sideway_2.jpg"><source src="static/videos/mosaic/gx012006_sideway_2.mp4" type="video/mp4"></video>
+        <span>Sideways, down 10&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_front_down_hd.mp4" aria-label="Recovery: pushed from the front, back down">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_front_down.jpg"><source src="static/videos/mosaic/gx012003_push_front_down.mp4" type="video/mp4"></video>
+        <span>Recovery: pushed from the front, back down</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012003_push_backward_up_hd.mp4" aria-label="Recovery: pushed from behind, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012003_push_backward_up.jpg"><source src="static/videos/mosaic/gx012003_push_backward_up.mp4" type="video/mp4"></video>
+        <span>Recovery: pushed from behind, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_hard_push_hd.mp4" aria-label="Recovery: hard push with a pole">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_hard_push.jpg"><source src="static/videos/mosaic/gx012002_hard_push.mp4" type="video/mp4"></video>
+        <span>Recovery: hard push with a pole</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_up_big_hd.mp4" aria-label="Up four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_up_big.jpg"><source src="static/videos/mosaic/gx012004_up_big.mp4" type="video/mp4"></video>
+        <span>Up four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012000_up_small_hd.mp4" aria-label="Up six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012000_up_small.jpg"><source src="static/videos/mosaic/gx012000_up_small.mp4" type="video/mp4"></video>
+        <span>Up six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_down_big_hd.mp4" aria-label="Down four 15 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_down_big.jpg"><source src="static/videos/mosaic/gx012004_down_big.mp4" type="video/mp4"></video>
+        <span>Down four 15&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012004_down_small_hd.mp4" aria-label="Down six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012004_down_small.jpg"><source src="static/videos/mosaic/gx012004_down_small.mp4" type="video/mp4"></video>
+        <span>Down six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_up_small_hd.mp4" aria-label="Up six 10 cm steps">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_up_small.jpg"><source src="static/videos/mosaic/gx012002_up_small.mp4" type="video/mp4"></video>
+        <span>Up six 10&nbsp;cm steps</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012002_small_push_hd.mp4" aria-label="Recovery: small push with a pole">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012002_small_push.jpg"><source src="static/videos/mosaic/gx012002_small_push.mp4" type="video/mp4"></video>
+        <span>Recovery: small push with a pole</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012000_up_big_recovery_hd.mp4" aria-label="Recovery: a slip, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012000_up_big_recovery.jpg"><source src="static/videos/mosaic/gx012000_up_big_recovery.mp4" type="video/mp4"></video>
+        <span>Recovery: a slip, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx011999_s1_up_big_recovery_hd.mp4" aria-label="Recovery: a slip, up 15 cm">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx011999_s1_up_big_recovery.jpg"><source src="static/videos/mosaic/gx011999_s1_up_big_recovery.mp4" type="video/mp4"></video>
+        <span>Recovery: a slip, up 15&nbsp;cm</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx012006_sideway_1_hd.mp4" aria-label="Sideways on the 15 cm steps: no climb">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx012006_sideway_1.jpg"><source src="static/videos/mosaic/gx012006_sideway_1.mp4" type="video/mp4"></video>
+        <span>Sideways on the 15&nbsp;cm steps: no climb</span>
+      </button>
+      <button class="mtile" data-hd="static/videos/mosaic/gx011999_s1_down_big_fail_hd.mp4" aria-label="Down 15 cm: a fall (seed 1)">
+        <video data-autoplay muted loop playsinline preload="none" poster="static/videos/mosaic/gx011999_s1_down_big_fail.jpg"><source src="static/videos/mosaic/gx011999_s1_down_big_fail.mp4" type="video/mp4"></video>
+        <span>Down 15&nbsp;cm: a fall (seed 1)</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" aria-label="Close">&times;</button>
+  <video controls playsinline loop></video>
+  <p class="lightbox-cap"></p>
+</div>
+
+<!-- ============================ LIMITATIONS ============================ -->
+<section class="section" id="limitations">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-4">Limitations</h2>
+        <div class="content has-text-justified">
+          <p>
+            On the robot, the height scan comes from motion capture and a known map instead of onboard sensors; replacing them with onboard perception is our next step.
+            The contact friction is randomized only between 1.0 and 1.25, so slippery steps are not covered.
+            Prior methods were not retrained on the R1, so the training times they report are not directly comparable with ours.
+            The generated motions lift the feet less than people do, the policies pass the edges with little margin, and the robot still puts both feet on most treads going down.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BIBTEX ============================ -->
+<section class="section band" id="bibtex">
+  <div class="container is-max-desktop">
+    <div class="bib-head">
+      <h2 class="title is-4 mb-0">BibTeX</h2>
+      <button class="button is-small is-rounded" id="copy-bib"><span class="icon"><i class="far fa-copy"></i></span><span>Copy</span></button>
+    </div>
+    <pre id="bibtex-code"><code>@misc{gatineau2026stairs,
+      title={From Flat-Ground Recordings to Stair Climbing: Fast Humanoid Training through a World Model},
+      author={Mathias Gatineau and Constant Roux and Philippe Souères and Nicolas Mansard and Olivier Stasse},
+      year={2026},
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered is-size-7">
+      <p>This research was supported by ANITI IA Cluster project 23-IACL-0002 and ANR-19-P3IA-0004, and by the French Robotics Equipex TIRREX (ANR-21-ESRE-0015).</p>
+      <p>
+        This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+        Template from <a href="https://nerfies.github.io/">Nerfies</a> and <a href="https://constraints-as-terminations.github.io/">Constraints-as-Terminations</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
