@@ -4,7 +4,7 @@ const LINKS = {
   paper:   "static/paper/stairs-from-flat-ground.pdf",   // copy of the paper (workshop.pdf of super-blink-mimic-paper)
   arxiv:   "",   // e.g. "https://arxiv.org/abs/XXXX.XXXXX"
   video:   "#video",
-  code:    "",   // e.g. "https://github.com/<organization>/<repository>"
+  code:    "https://github.com/matgat1/stairs-from-flat-ground",
 };
 
 document.addEventListener("DOMContentLoaded", () => {
