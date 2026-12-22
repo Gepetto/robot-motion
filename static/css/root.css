@@ -14,6 +14,10 @@ h1, h2, h3 { font-family: 'Google Sans', 'Inter', sans-serif; color: var(--ink);
   box-shadow: 0 4px 14px rgba(20, 30, 50, .07); transition: transform .12s ease, box-shadow .12s ease;
 }
 .project:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(20, 30, 50, .14); }
+/* The whole card is clickable: the button's link is stretched over the card */
+.project { position: relative; }
+.project .button { position: static; }
+.project .button::after { content: ""; position: absolute; inset: 0; }
 .project .thumb { display: grid; place-items: center; height: 190px; padding: .8rem; background: var(--band); }
 .project .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .project .body { display: flex; flex: 1; flex-direction: column; padding: 1.1rem 1.2rem 1.3rem; }
